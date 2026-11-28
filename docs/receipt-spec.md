@@ -9,3 +9,5 @@ Optional fields: `provider`, `buyer`, `task_hash`, `submission_ref`, `payment`, 
 `payment` is adapter-defined but SHOULD include `network`, `asset`, `amount`, `transaction_ref` and `verification_status` when available.
 
 A verifier MUST fail if the receipt hash differs. Network-specific verification is additive: a valid core receipt does not by itself prove an external payment occurred.
+
+`created_at` must be present as a non-empty string. The core verifier checks this structural requirement, not the truth of the timestamp. A recomputable digest is not a signature or proof of the worker identity; an independent trusted reference or authentication mechanism is required for provenance.
