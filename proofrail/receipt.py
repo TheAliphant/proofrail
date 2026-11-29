@@ -33,7 +33,9 @@ def create_receipt(*, job_id: str, worker: str, artifact_hash: str, qa_status: s
     payload["receipt_hash"] = sha256_bytes(canonical_json(payload))
     return payload
 
-def verify_receipt(receipt: dict[str, Any]) -> tuple[bool, list[str]]:
+def verify_receipt(receipt: Any) -> tuple[bool, list[str]]:
+    if not isinstance(receipt, dict):
+        return False, ["invalid_receipt_object"]
     errors: list[str] = []
     expected = receipt.get("receipt_hash")
     unsigned = {k: v for k, v in receipt.items() if k != "receipt_hash"}
@@ -45,5 +47,5 @@ def verify_receipt(receipt: dict[str, Any]) -> tuple[bool, list[str]]:
     if not receipt.get("artifact_hash"): errors.append("missing_artifact_hash")
     if not receipt.get("created_at"): errors.append("missing_created_at")
     elif not isinstance(receipt["created_at"], str): errors.append("invalid_created_at")
-    if receipt.get("qa_status") not in {"PASS", "FAIL", "UNKNOWN"}: errors.append("invalid_qa_status")
+    if not isinstance(receipt.get("qa_status"), str) or receipt["qa_status"] not in {"PASS", "FAIL", "UNKNOWN"}: errors.append("invalid_qa_status")
     return not errors, errors

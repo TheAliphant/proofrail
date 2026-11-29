@@ -28,4 +28,17 @@ class ReceiptTests(unittest.TestCase):
                 r["receipt_hash"] = sha256_bytes(canonical_json({k: v for k, v in r.items() if k != "receipt_hash"}))
                 self.assertEqual(verify_receipt(r), (False, [error]))
 
+    def test_non_object_receipt_fails_closed(self):
+        for value in (None, [], 1, True, "receipt"):
+            with self.subTest(value=value):
+                self.assertEqual(verify_receipt(value), (False, ["invalid_receipt_object"]))
+
+    def test_malformed_qa_status_even_with_recomputed_hash(self):
+        for value in ([], {}, None, 1, True, "pass"):
+            with self.subTest(value=value):
+                r = create_receipt(job_id="job-1", worker="agent:test", artifact_hash="sha256:abc", qa_status="PASS")
+                r["qa_status"] = value
+                r["receipt_hash"] = sha256_bytes(canonical_json({k: v for k, v in r.items() if k != "receipt_hash"}))
+                self.assertEqual(verify_receipt(r), (False, ["invalid_qa_status"]))
+
 if __name__ == "__main__": unittest.main()
